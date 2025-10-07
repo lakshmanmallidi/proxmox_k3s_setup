@@ -1,0 +1,9 @@
+# Terraform generated files
+.terraform/
+*.tfplan
+*.tfstate
+*.tfstate.*
+crash.log
+provider_schema.json
+# Variable files with secrets (adjust as needed)
+# secret.tfvars
