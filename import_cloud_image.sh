@@ -3,28 +3,21 @@
 # Usage: import_cloud_image.sh <download-url>
 
 URL="$1"
-TARGET_FILENAME="$2"
-# If provided, use the 7th argument as TMP_DIR so the caller can control where to write
-TMP_DIR="${6:-/tmp}"
+
+# If additional args are provided, perform qm importdisk and attach to the VM.
+# Args: <url> [target-filename] [vmid] [dst_storage] [node]
+VMID="$2"
+DST_STORAGE="$3"
+NODE="$4"
 
 if [ -z "$URL" ]; then
   echo "Usage: $0 <download-url> [target-filename]" >&2
   exit 2
 fi
 
-# Use provided target filename for deterministic naming, otherwise derive from URL
-if [ -n "$TARGET_FILENAME" ]; then
-  FNAME="$TARGET_FILENAME"
-else
-  FNAME=$(basename "$URL")
-fi
-
-DEST="$TMP_DIR/$FNAME"
+DEST="/tmp/k3s-server-cloudimg.img"
 
 echo "Downloading $URL to $DEST"
-
-# Ensure tmp dir exists
-mkdir -p "$TMP_DIR" || { echo "failed to create dir $TMP_DIR" >&2; exit 1; }
 
 # If the destination file already exists, remove it to ensure a fresh download
 if [ -f "$DEST" ]; then
@@ -35,12 +28,6 @@ fi
 # Use wget to download the file; exit with non-zero on failure
 wget -q -O "$DEST" "$URL" || { echo "wget failed" >&2; exit 1; }
 echo "Downloaded $DEST"
-
-# If additional args are provided, perform qm importdisk and attach to the VM.
-# Args: <url> [target-filename] [vmid] [dst_storage] [node]
-VMID="$3"
-DST_STORAGE="$4"
-NODE="$5"
 
 if [ -n "$VMID" ] && [ -n "$DST_STORAGE" ] && [ -n "$NODE" ]; then
   echo "Importing $DEST into Proxmox storage '$DST_STORAGE' on node '$NODE' for VMID $VMID"

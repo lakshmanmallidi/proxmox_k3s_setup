@@ -6,6 +6,8 @@ variable "proxmox_user" {
   description = "Proxmox user, e.g. terraform@pam"
 }
 
+# create TF_VAR_proxmox_password environmental variable
+# e.g. setting variable in powershell --> $env:TF_VAR_proxmox_password="your_password"
 variable "proxmox_password" {
   description = "Proxmox password (if not using API token)"
   sensitive   = true
@@ -30,42 +32,17 @@ variable "proxmox_bridge" {
   default     = "vmbr0"
 }
 
-
-
 variable "cloud_image_url" {
   description = "Remote URL for the cloud image to download directly on Proxmox"
   default     = "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img"
 }
 
-variable "download_datastore" {
-  description = "Datastore name where Proxmox should download the raw image file (must be file-based, e.g. local)"
-  default     = "local"
-}
-
-variable "proxmox_ssh_host" {
-  description = "Host/IP used for SSH connection to Proxmox (defaults to API host)"
-  default     = "192.168.0.15"
-}
-
-/* Use the API user/password variables for SSH operations as well
-   (proxmox_user and proxmox_password). This avoids duplicate secrets. */
-
-variable "tmp_dir" {
-  description = "Temporary directory on Proxmox host to download the image"
-  default     = "/tmp/proxmox-import"
-}
-
-variable "tmp_filename" {
-  description = "Temporary filename to use for the downloaded image"
-  default     = "jammy-server-cloudimg-amd64.img"
-}
-
-variable "vm_name" {
+variable "vm_template_name" {
   description = "Name of the template VM"
   default     = "cloud-template"
 }
 
-variable "vmid" {
+variable "vm_template_vmid" {
   description = "Numeric VMID for the template (unique)"
   default     = 9000
 }
@@ -86,12 +63,66 @@ variable "disk_size_gb" {
   default     = 8
 }
 
+variable "network_gateway" {
+  description = "router gateway address that will be added to all k3s nodes"
+  default     = "192.168.0.1"
+}
+
 variable "k3s_cloud_init_user" {
   description = "Cloud-init user to configure"
   default     = "ubuntu"
 }
 
+# create TF_VAR_k3s_cloud_init_password environmental variable
 variable "k3s_cloud_init_password" {
   description = "Cloud-init password (optional)"
   sensitive   = true
+}
+
+variable "k3s_node_1_name" {
+  description = "k3s node 1 name"
+  default = "k3s-node-1"
+}
+
+variable "k3s_node_1_vmid" {
+  description = "k3s node 1 vmid"
+  type        = number
+  default     = 9001
+}
+
+variable "k3s_node_1_ip_addr" {
+  description = "k3s node 1 ip address"
+  default = "192.168.0.16/24"
+}
+
+variable "k3s_node_2_name" {
+  description = "k3s node 2 name"
+  default = "k3s-node-2"
+}
+
+variable "k3s_node_2_vmid" {
+  description = "k3s node 2 vmid"
+  type        = number
+  default     = 9002
+}
+
+variable "k3s_node_2_ip_addr" {
+  description = "k3s node 2 ip address"
+  default = "192.168.0.17/24"
+}
+
+variable "k3s_node_3_name" {
+  description = "k3s node 3 name"
+  default = "k3s-node-3"
+}
+
+variable "k3s_node_3_vmid" {
+  description = "k3s node 3 vmid"
+  type        = number
+  default     = 9003
+}
+
+variable "k3s_node_3_ip_addr" {
+  description = "k3s node 3 ip address"
+  default = "192.168.0.18/24"
 }
