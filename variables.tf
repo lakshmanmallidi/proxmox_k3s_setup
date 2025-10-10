@@ -23,8 +23,12 @@ variable "proxmox_node" {
   description = "Proxmox node name where to upload the image and create the VM"
 }
 
-variable "proxmox_storage" {
-  description = "Storage name in Proxmox to upload the image to (e.g. local, local-lvm)"
+variable "proxmox_lvm_storage" {
+  description = "lvm thin storage for storing vm disk images e.g. local-lvm"
+}
+
+variable "proxmox_dir_storage" {
+  description = "local storage of type directory with snippets & import enabled e.g. local"
 }
 
 variable "proxmox_bridge" {
@@ -68,15 +72,13 @@ variable "network_gateway" {
   default     = "192.168.0.1"
 }
 
+variable "ssh_public_key" {
+  description = "ssh public key to login into k3s nodes"
+}
+
 variable "k3s_cloud_init_user" {
   description = "Cloud-init user to configure"
   default     = "ubuntu"
-}
-
-# create TF_VAR_k3s_cloud_init_password environmental variable
-variable "k3s_cloud_init_password" {
-  description = "Cloud-init password (optional)"
-  sensitive   = true
 }
 
 variable "k3s_node_1_name" {
